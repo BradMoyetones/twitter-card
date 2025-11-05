@@ -1,11 +1,8 @@
 /* eslint-disable @next/next/no-img-element */
 "use client"
 
-import { type Value } from "platejs";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { Card, CardContent } from "./ui/card";
-import { BaseEditorKit } from "./editor/editor-base-kit";
-import { PlateView, usePlateViewEditor } from "platejs/react";
 import { motion } from "motion/react"
 
 type User = {
@@ -23,7 +20,7 @@ type Actions = {
 type Props = {
     data?: {
         user?: User,
-        content?: Value
+        content?: string
     },
     actions?: Actions
 }
@@ -34,11 +31,6 @@ const TwitterCard = (props: Props) => {
     const user = data?.user
 
     const callback = user?.name?.slice(0, 2)
-
-    const editor = usePlateViewEditor({
-        plugins: BaseEditorKit,
-        value: data?.content,
-    });
 
     return (
         <motion.div
@@ -82,7 +74,7 @@ const TwitterCard = (props: Props) => {
                         </div>
 
                         {/* Tweet Content */}
-                        {data?.content ? (
+                        {/* {data?.content ? (
                             <div className="prose">
                                 <PlateView editor={editor} />
                             </div>
@@ -92,9 +84,8 @@ const TwitterCard = (props: Props) => {
                                 href="#" className="text-blue-500 hover:underline">#webdev</a> <a href="#"
                                 className="text-blue-500 hover:underline">#tailwindcss</a> <a href="#"
                                 className="text-blue-500 hover:underline">@tailwindcss</a>
-                                <PlateView editor={editor} />
                             </p>
-                        )}
+                        )} */}
                         
 
                         {/* Media (Optional) */}
