@@ -1,139 +1,228 @@
 /* eslint-disable @next/next/no-img-element */
 "use client"
 
+import { PlateView, usePlateViewEditor } from "platejs/react";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { Card, CardContent } from "./ui/card";
 import { motion } from "motion/react"
-
-type User = {
-    name?: string;
-    lastName?: string;
-    username?: string;
-    isVerified?: boolean;
-    image?: string;
-}
-
-type Actions = {
-    onCLickCard: () => void
-}
+import { BaseEditorKitStatic } from "./editor/editor-base-kit-static";
+import { Post } from "@/lib/store";
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuLabel,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { Button } from "./ui/button";
+import { Edit, EllipsisVertical, Trash2 } from "lucide-react";
+import { cn } from "@/lib/utils";
+import NumberFlow, { continuous } from '@number-flow/react'
+import { memo, useState } from "react";
 
 type Props = {
-    data?: {
-        user?: User,
-        content?: string
-    },
-    actions?: Actions
-}
+    post?: Post;
+    actions?: {
+        onDelete?: () => void;
+        onEdit?: () => void;
+    };
+    variant?: "flex" | "block";
+};
 
-// Si esto fuera un componente funcional de React
-const TwitterCard = (props: Props) => {
-    const {data, actions} = props
-    const user = data?.user
+const TwitterCard = memo(function TwitterCard({ post, actions, variant = "flex" }: Props) {
+    const editor = usePlateViewEditor({
+        plugins: BaseEditorKitStatic,
+        value: post?.value,
+    }, [post]);
 
-    const callback = user?.name?.slice(0, 2)
+    const user = post?.user;
+    const initials = user?.name?.slice(0, 2) ?? "CN";
+
+    const isFlex = variant === "flex"; // ✅ más legible
 
     return (
         <motion.div
-            layoutId={`card-${user?.username}`}
-            onClick={actions?.onCLickCard}
-            className="cursor-pointer"
+            layoutId={`card-${post?.id}`}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 20 }}
             transition={{ duration: 0.3 }}
         >
-            <Card
-                className="bg-background max-w-xl w-full rounded-none shadow-sm"
-            >
-                <CardContent className="flex space-x-3">
-                    {/* Avatar Column */}
-                    <div className="shrink-0">
+            <Card className="bg-background max-w-xl w-full rounded-none shadow-sm">
+                <CardContent className={cn(isFlex ? "flex" : "block", "space-x-3")}>
+
+                    {/* ✅ Avatar */}
+                    <div className={cn(isFlex ? "block" : "flex items-start space-x-3", "shrink-0")}>
                         <Avatar className="h-10 w-10">
-                            <AvatarImage src={user?.image || "/shadcn.png"} className="object-cover object-center" />
-                            <AvatarFallback>{callback ? callback : "CN"}</AvatarFallback>
+                            <AvatarImage src={user?.image || "/shadcn.png"} className="object-cover" />
+                            <AvatarFallback>{initials}</AvatarFallback>
                         </Avatar>
+
+                        {/* ✅ Header dentro del avatar en modo 'block' */}
+                        {!isFlex && (
+                            <UserHeader user={user} />
+                        )}
                     </div>
 
-                    {/* Content Column */}
+                    {/* Content column */}
                     <div className="flex-1 min-w-0">
-                        {/* Header */}
-                        <div className="flex justify-between items-center mb-1">
-                            <div className="flex flex-col items-baseline text-sm min-w-0 mb-4">
-                                <div className="flex items-center gap-1">
-                                    <span className="font-bold truncate hover:underline cursor-pointer">
-                                        {user?.name || "Full"}{" "}{user?.lastName || "Name"}
-                                    </span>
-                                    {user?.isVerified && (
-                                        <img src="/verified_badge.png" alt="" className="size-4" />
-                                    )}
-                                </div>
-                                <span className="text-muted-foreground truncate">
-                                    @{user?.username || "username"}
-                                </span>
-                            </div>
-                        </div>
+                        {/* Header en modo 'flex' */}
+                        {isFlex && (
+                            <div className="flex justify-between items-center mb-1 group">
+                                <UserHeader user={user} />
 
-                        {/* Tweet Content */}
-                        {/* {data?.content ? (
-                            <div className="prose">
-                                <PlateView editor={editor} />
+                                {actions && (
+                                    <CardActions
+                                        onEdit={actions.onEdit}
+                                        onDelete={actions.onDelete}
+                                    />
+                                )}
                             </div>
-                        ) : (
-                            <p className="text-sm sm:text-base leading-normal mb-2">
-                                Just launched a new project using Tailwind CSS! 🎉 So much faster to build UIs this way. Check it out! <a
-                                href="#" className="text-blue-500 hover:underline">#webdev</a> <a href="#"
-                                className="text-blue-500 hover:underline">#tailwindcss</a> <a href="#"
-                                className="text-blue-500 hover:underline">@tailwindcss</a>
-                            </p>
-                        )} */}
-                        
+                        )}
 
-                        {/* Media (Optional) */}
-                        <div className="mt-3 rounded-xl border tweet-border overflow-hidden">
-                            <img
-                                src="https://images.unsplash.com/photo-1605379399642-870262d3d051?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=870&q=80"
-                                alt="Tweet media content"
-                                className="w-full object-cover aspect-video"
-                            />
-                        </div>
+                        {/* Tweet / Post content */}
+                        <PlateView editor={editor} />
 
                         {/* Action Bar */}
-                        <div className="flex justify-between items-center mt-4 text-gray-500 dark:text-gray-400 text-xs sm:text-sm -ml-2">
-                            <button aria-label="Reply" className="flex items-center space-x-1 group hover:text-blue-500 dark:hover:text-blue-400 p-2 rounded-full hover:bg-blue-100 dark:hover:bg-blue-900 dark:hover:bg-opacity-50">
-                                <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 15v-1a4 4 0 00-4-4H8m0 0l3 3m-3-3l3-3m9 14l-3-3m3 3l-3 3"></path>
-                                </svg>
-                                <span>15</span>
-                            </button>
-                            <button aria-label="Retweet" className="flex items-center space-x-1 group hover:text-green-500 dark:hover:text-green-400 p-2 rounded-full hover:bg-green-100 dark:hover:bg-green-900 dark:hover:bg-opacity-50">
-                                <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m-15.357-2A8.001 8.001 0 0019.418 15m0 0H15"></path>
-                                </svg>
-                                <span>88</span>
-                            </button>
-                            <button aria-label="Like" className="flex items-center space-x-1 group hover:text-red-500 dark:hover:text-red-400 p-2 rounded-full hover:bg-red-100 dark:hover:bg-red-900 dark:hover:bg-opacity-50">
-                                <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
-                                </svg>
-                                <span>312</span>
-                            </button>
-                            <button aria-label="View tweet analytics" className="flex items-center space-x-1 group hover:text-blue-500 dark:hover:text-blue-400 p-2 rounded-full hover:bg-blue-100 dark:hover:bg-blue-900 dark:hover:bg-opacity-50">
-                                <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
-                                </svg>
-                                <span>21.5K</span>
-                            </button>
-                            <button aria-label="Share or Bookmark" className="flex items-center space-x-1 group hover:text-blue-500 dark:hover:text-blue-400 p-2 rounded-full hover:bg-blue-100 dark:hover:bg-blue-900 dark:hover:bg-opacity-50">
-                                <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
-                                </svg>
-                            </button>
-                        </div>
+                        <EngagementBar />
                     </div>
+
                 </CardContent>
             </Card>
         </motion.div>
     );
-};
+});
 
-export default TwitterCard; // Si estuvieras usando módulos
+export default TwitterCard
+
+const UserHeader = memo(function UserHeader({ user }: { user?: Post["user"] }) {
+    return (
+        <div className="flex flex-col text-sm min-w-0 mb-4">
+            <div className="flex items-center gap-1">
+                <span className="font-bold truncate hover:underline cursor-pointer">
+                    {user?.name ?? "Full"} {user?.lastName ?? "Name"}
+                </span>
+                {user?.isVerified && (
+                    <img src="/verified_badge.png" alt="" className="size-4" />
+                )}
+            </div>
+            <span className="text-muted-foreground truncate">
+                @{user?.username ?? "username"}
+            </span>
+        </div>
+    );
+});
+
+
+const CardActions = memo(function CardActions({ onEdit, onDelete }: {
+    onEdit?: () => void;
+    onDelete?: () => void;
+}) {
+    return (
+        <DropdownMenu>
+            <DropdownMenuTrigger>
+                <Button className="group-hover:flex hidden" size="icon-sm" variant="ghost">
+                    <EllipsisVertical />
+                </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent>
+                <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={onEdit}>
+                    <Edit /> Edit
+                </DropdownMenuItem>
+                <DropdownMenuItem variant="destructive" onClick={onDelete}>
+                    <Trash2 /> Delete
+                </DropdownMenuItem>
+            </DropdownMenuContent>
+        </DropdownMenu>
+    );
+});
+
+export function EngagementBar() {
+    const [replyCount, setReplyCount] = useState(1500000);
+    const [retweetCount, setRetweetCount] = useState(88);
+    const [likeCount, setLikeCount] = useState(312);
+
+    function randomNumber() {
+        // genera un número random entre 1,000 y 5,000,000
+        return Math.floor(Math.random() * (5_000_000 - 1_000) + 1_000);
+    }
+
+    return (
+        <div className="flex justify-between items-center mt-4 text-muted-foreground text-xs sm:text-sm -ml-2">
+
+            {/* Reply */}
+            <button
+                aria-label="Reply"
+                onClick={() => setReplyCount(randomNumber())}
+                className="flex items-center space-x-1 group hover:text-primary p-2 rounded-full hover:bg-accent transition-colors"
+            >
+                <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"
+                        d="M16 15v-1a4 4 0 00-4-4H8m0 0l3 3m-3-3l3-3m9 14l-3-3m3 3l-3 3"
+                    />
+                </svg>
+                <span>
+                    <NumberFlow
+                        plugins={[continuous]}
+                        format={{ notation: "compact" }}
+                        value={replyCount}
+                    />
+                </span>
+            </button>
+
+            {/* Retweet */}
+            <button
+                aria-label="Retweet"
+                onClick={() => setRetweetCount(randomNumber())}
+                className="flex items-center space-x-1 group hover:text-success p-2 rounded-full hover:bg-success-accent transition-colors"
+            >
+                <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"
+                        d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m-15.357-2A8.001 8.001 0 0019.418 15m0 0H15"
+                    />
+                </svg>
+                <span>
+                    <NumberFlow
+                        plugins={[continuous]}
+                        format={{ notation: "compact" }}
+                        value={retweetCount}
+                    />
+                </span>
+            </button>
+
+            {/* Like */}
+            <button
+                aria-label="Like"
+                onClick={() => setLikeCount(randomNumber())}
+                className="flex items-center space-x-1 group hover:text-danger p-2 rounded-full hover:bg-danger-accent transition-colors"
+            >
+                <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"
+                        d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
+                    />
+                </svg>
+                <span>
+                    <NumberFlow
+                        plugins={[continuous]}
+                        format={{ notation: "compact" }}
+                        value={likeCount}
+                    />
+                </span>
+            </button>
+
+            {/* Analytics (solo visual, sin counter) */}
+            <button aria-label="View tweet analytics" className="flex items-center space-x-1 group hover:text-primary p-2 rounded-full hover:bg-accent">
+                <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"
+                        d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
+                    />
+                </svg>
+                <span>21.5K</span>
+            </button>
+
+        </div>
+    );
+}

@@ -3,6 +3,9 @@
 @plugin "tailwind-scrollbar-hide";
 @import "tw-animate-css";
 
+/* HeroUI */
+@config "../tailwind.config.js";
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
@@ -58,6 +61,12 @@
   --shadow-2xl: var(--shadow-2xl);
   --color-highlight: var(--highlight);
   --color-brand: var(--brand);
+
+  /* Others */
+  --color-success: var(--success);
+  --color-success-accent: var(--success-accent);
+  --color-danger: var(--danger);
+  --color-danger-accent: var(--danger-accent);
 }
 
 :root {
@@ -117,6 +126,13 @@
   /* Plate.js */
   --brand: oklch(0.623 0.214 259.815);
   --highlight: oklch(0.852 0.199 91.936);
+
+  /* Others */
+  --success: oklch(0.6850 0.1520 142.5); /* Verde vibrante */
+  --success-accent: oklch(0.9250 0.0150 135.0); /* Verde claro */
+
+  --danger: oklch(0.6780 0.1680 25.5); /* Rojo vibrante */
+  --danger-accent: oklch(0.9380 0.0190 28.0); /* Rojo claro */
 }
 
 .dark {
@@ -174,6 +190,13 @@
   /* Plate.js */
   --brand: oklch(0.707 0.165 254.624);
   --highlight: oklch(0.852 0.199 91.936);
+
+  /* Others */
+  --success: oklch(0.6580 0.1450 142.5); /* Verde dark */
+  --success-accent: oklch(0.2150 0.0280 140.0); /* Verde oscuro */
+
+  --danger: oklch(0.6520 0.1620 25.5); /* Rojo dark */
+  --danger-accent: oklch(0.1950 0.0360 20.0); /* Rojo oscuro */
 }
 
 @layer base {
@@ -183,6 +206,15 @@
   body {
     font-family: 'Twitter Chirp', sans-serif;
     @apply bg-background text-foreground;
+  }
+}
+
+@utility no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
   }
 }
 
