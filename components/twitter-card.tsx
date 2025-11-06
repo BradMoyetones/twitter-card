@@ -48,8 +48,9 @@ const TwitterCard = memo(function TwitterCard({ post, actions, variant = "flex" 
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 20 }}
             transition={{ duration: 0.3 }}
+            className="w-full"
         >
-            <Card className="bg-background max-w-xl w-full rounded-none shadow-sm">
+            <Card className="bg-background max-w-2xl w-full rounded-none shadow-sm">
                 <CardContent className={cn(isFlex ? "flex" : "block", "space-x-3")}>
 
                     {/* ✅ Avatar */}

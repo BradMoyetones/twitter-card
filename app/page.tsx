@@ -42,9 +42,9 @@ export default function Home() {
   }
 
   return (
-    <div className="max-w-2xl mx-auto border-x">
+    <div className="max-w-[600px] mx-auto border-x">
 
-      <header className="sticky top-0 flex items-center justify-between p-4 border-b gap-2">
+      <header className="sticky top-0 flex items-center justify-between px-4 py-2 border-b gap-2">
         <h1 className="text-2xl md:text-4xl font-extrabold">Feed</h1>
         <div className="flex items-center gap-2">
 
@@ -96,7 +96,7 @@ export default function Home() {
         </div>
       </header>
       
-      <div className="flex flex-col items-center justify-center min-h-screen">
+      <div className="flex flex-col items-center min-h-screen">
         {posts.map((post) => (
           <TwitterCard 
             key={post.id}
